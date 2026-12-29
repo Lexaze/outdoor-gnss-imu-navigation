@@ -17,6 +17,7 @@ import numpy as np
 import rclpy
 from nav_msgs.msg import OccupancyGrid
 from rclpy.duration import Duration
+from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import PointCloud2
@@ -272,13 +273,19 @@ class TerrainPerceptionNode(Node):
 def main(args=None) -> None:
     rclpy.init(args=args)
     node = TerrainPerceptionNode()
+    # Two threads: the cloud callback waits for TF, so TF must be received in parallel.
+    executor = MultiThreadedExecutor(num_threads=2)
+    executor.add_node(node)
     try:
-        rclpy.spin(node)
+        executor.spin()
     except KeyboardInterrupt:
         pass
+    except Exception:
+        if rclpy.ok():  # otherwise just Ctrl+C racing with the second thread
+            raise
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 
 
 if __name__ == '__main__':
