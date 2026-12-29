@@ -50,7 +50,12 @@ Like the course labs, this package includes [`setup.sh`](setup.sh) and [`run.sh`
 # Add --install-deps if any required Ubuntu/ROS package is missing:
 ./src/terrain_perception/setup.sh --install-deps
 
-# Standalone synthetic demos (with or without RViz2)
+# Full native Gazebo Harmonic rough-terrain simulation + 3D LiDAR + RViz2
+./src/terrain_perception/run.sh gazebo
+# Headless server-only Gazebo:
+./src/terrain_perception/run.sh gazebo-headless
+
+# Standalone synthetic demos (no Gazebo needed)
 ./src/terrain_perception/run.sh demo dev
 ./src/terrain_perception/run.sh demo unseen
 ./src/terrain_perception/run.sh demo-headless dev

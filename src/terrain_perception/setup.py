@@ -14,6 +14,8 @@ if os.path.isdir('launch'):
     data_files.append((os.path.join('share', package_name, 'launch'), glob('launch/*.py')))
 if os.path.isdir('rviz'):
     data_files.append((os.path.join('share', package_name, 'rviz'), glob('rviz/*.rviz')))
+if os.path.isdir('worlds'):
+    data_files.append((os.path.join('share', package_name, 'worlds'), glob('worlds/*.sdf')))
 
 setup(
     name=package_name,

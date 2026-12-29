@@ -2,6 +2,8 @@
 # Convenience runner for Person 2 (terrain_perception) — both Native and Docker modes.
 #
 # Usage:
+#   ./src/terrain_perception/run.sh gazebo                    # Native Gazebo Harmonic + RViz
+#   ./src/terrain_perception/run.sh gazebo-headless           # Native Gazebo server-only (no GUI)
 #   ./src/terrain_perception/run.sh demo [dev|unseen]         # Native synthetic + RViz
 #   ./src/terrain_perception/run.sh demo-headless [dev|unseen]# Native synthetic (no RViz)
 #   ./src/terrain_perception/run.sh native-lidar [topic]      # Native real/Gazebo Harmonic LiDAR
@@ -39,6 +41,14 @@ CMD="${1:-help}"
 shift || true
 
 case "$CMD" in
+  gazebo)
+    source_native
+    exec ros2 launch terrain_perception gazebo_rough_terrain.launch.py gui:=true rviz:=true
+    ;;
+  gazebo-headless)
+    source_native
+    exec ros2 launch terrain_perception gazebo_rough_terrain.launch.py gui:=false rviz:=false
+    ;;
   demo)
     SCENARIO="${1:-dev}"
     source_native
@@ -92,6 +102,6 @@ case "$CMD" in
             scenario:=${SCENARIO} rviz:=false"
     ;;
   *)
-    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
     ;;
 esac

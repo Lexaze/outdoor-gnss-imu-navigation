@@ -1,0 +1,289 @@
+<?xml version="1.0" ?>
+<!--
+  Gazebo Harmonic rough-terrain world for native (no-Docker) testing of
+  terrain_perception with a 4WD Husky-sized robot and 3D gpu_lidar.
+
+  Includes:
+  - Flat ground plane (z = 0)
+  - Moderate 18 deg ramp (difficult)
+  - Steep 32 deg slope (non-traversable)
+  - Step / curb plateau (+0.32 m)
+  - Rough bumpy patch (cluster of low stones/ridges)
+  - Discrete box/boulder obstacles
+  - husky_a200_sim robot with diff-drive + 3D gpu_lidar (/lidar/points)
+-->
+<sdf version="1.9">
+  <world name="rough_terrain">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 20 0 0 0</pose>
+      <diffuse>0.9 0.9 0.85 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+
+    <!-- Flat ground plane -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>60 60</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>60 60</size></plane></geometry>
+          <material>
+            <ambient>0.38 0.42 0.34 1</ambient>
+            <diffuse>0.46 0.50 0.40 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Moderate ramp (~18 deg): difficult terrain -->
+    <model name="moderate_ramp_18deg">
+      <static>true</static>
+      <pose>5.0 -3.0 0.48 0 -0.314 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>4.0 3.0 0.30</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>4.0 3.0 0.30</size></box></geometry>
+          <material>
+            <ambient>0.75 0.55 0.20 1</ambient>
+            <diffuse>0.85 0.62 0.22 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Steep slope (~32 deg): non-traversable terrain -->
+    <model name="steep_slope_32deg">
+      <static>true</static>
+      <pose>5.0 3.5 0.90 0 -0.5585 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>4.0 3.0 0.30</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>4.0 3.0 0.30</size></box></geometry>
+          <material>
+            <ambient>0.72 0.25 0.20 1</ambient>
+            <diffuse>0.82 0.28 0.22 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Step / curb plateau (+0.32 m tall): sharp edge non-traversable -->
+    <model name="step_ledge">
+      <static>true</static>
+      <pose>-5.5 -4.0 0.16 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>4.0 4.0 0.32</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>4.0 4.0 0.32</size></box></geometry>
+          <material>
+            <ambient>0.50 0.50 0.54 1</ambient>
+            <diffuse>0.60 0.60 0.64 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Rough rocky patch (uneven stones / ridges) -->
+    <model name="rough_patch">
+      <static>true</static>
+      <link name="link">
+        <collision name="rock1_c"><pose>-4.0 3.0 0.08 0 0.1 0.3</pose><geometry><box><size>0.7 0.5 0.16</size></box></geometry></collision>
+        <visual name="rock1_v"><pose>-4.0 3.0 0.08 0 0.1 0.3</pose><geometry><box><size>0.7 0.5 0.16</size></box></geometry><material><diffuse>0.48 0.42 0.36 1</diffuse></material></visual>
+        <collision name="rock2_c"><pose>-5.0 3.6 0.11 0.12 0 0.8</pose><geometry><box><size>0.8 0.6 0.22</size></box></geometry></collision>
+        <visual name="rock2_v"><pose>-5.0 3.6 0.11 0.12 0 0.8</pose><geometry><box><size>0.8 0.6 0.22</size></box></geometry><material><diffuse>0.45 0.39 0.33 1</diffuse></material></visual>
+        <collision name="rock3_c"><pose>-4.5 4.7 0.09 -0.1 0.08 0.2</pose><geometry><box><size>0.9 0.5 0.18</size></box></geometry></collision>
+        <visual name="rock3_v"><pose>-4.5 4.7 0.09 -0.1 0.08 0.2</pose><geometry><box><size>0.9 0.5 0.18</size></box></geometry><material><diffuse>0.50 0.44 0.38 1</diffuse></material></visual>
+        <collision name="rock4_c"><pose>-5.8 4.4 0.12 0 -0.15 0.5</pose><geometry><box><size>0.65 0.65 0.24</size></box></geometry></collision>
+        <visual name="rock4_v"><pose>-5.8 4.4 0.12 0 -0.15 0.5</pose><geometry><box><size>0.65 0.65 0.24</size></box></geometry><material><diffuse>0.42 0.37 0.31 1</diffuse></material></visual>
+        <collision name="rock5_c"><pose>-6.1 2.9 0.10 0.08 0.1 1.1</pose><geometry><box><size>0.8 0.55 0.20</size></box></geometry></collision>
+        <visual name="rock5_v"><pose>-6.1 2.9 0.10 0.08 0.1 1.1</pose><geometry><box><size>0.8 0.55 0.20</size></box></geometry><material><diffuse>0.46 0.40 0.34 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Discrete obstacles (boulders / crates) -->
+    <model name="obstacle_front">
+      <static>true</static>
+      <pose>9.0 0.2 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>1.2 1.2 1.2</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>1.2 1.2 1.2</size></box></geometry>
+          <material><diffuse>0.55 0.20 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="obstacle_left">
+      <static>true</static>
+      <pose>0.5 7.5 0.55 0 0 0.4</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.7</radius><length>1.1</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.7</radius><length>1.1</length></cylinder></geometry>
+          <material><diffuse>0.50 0.35 0.22 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="obstacle_right">
+      <static>true</static>
+      <pose>-1.2 -6.5 0.5 0 0 0.2</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>1.5 1.0 1.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>1.5 1.0 1.0</size></box></geometry>
+          <material><diffuse>0.45 0.45 0.50 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 4WD Husky A200-sized robot with 3D gpu_lidar and diff-drive -->
+    <model name="husky_a200_sim">
+      <pose>0 0 0.25 0 0 0</pose>
+
+      <link name="base_link">
+        <inertial>
+          <mass>46.0</mass>
+          <inertia>
+            <ixx>1.8</ixx><iyy>3.8</iyy><izz>4.5</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="chassis_collision">
+          <pose>0 0 0.08 0 0 0</pose>
+          <geometry><box><size>0.99 0.67 0.26</size></box></geometry>
+        </collision>
+        <visual name="chassis_visual">
+          <pose>0 0 0.08 0 0 0</pose>
+          <geometry><box><size>0.99 0.67 0.26</size></box></geometry>
+          <material>
+            <ambient>0.85 0.68 0.05 1</ambient>
+            <diffuse>0.92 0.74 0.06 1</diffuse>
+          </material>
+        </visual>
+        <visual name="lidar_mount_visual">
+          <pose>0 0 0.36 0 0 0</pose>
+          <geometry><cylinder><radius>0.06</radius><length>0.30</length></cylinder></geometry>
+          <material><diffuse>0.15 0.15 0.15 1</diffuse></material>
+        </visual>
+
+        <!-- 3D GPU LiDAR (Velodyne VLP-16 style) -->
+        <sensor name="lidar3d" type="gpu_lidar">
+          <pose>0 0 0.50 0 0 0</pose>
+          <always_on>true</always_on>
+          <visualize>true</visualize>
+          <update_rate>10</update_rate>
+          <topic>lidar</topic>
+          <gz_frame_id>lidar3d_link</gz_frame_id>
+          <lidar>
+            <scan>
+              <horizontal>
+                <samples>360</samples>
+                <resolution>1</resolution>
+                <min_angle>-3.14159</min_angle>
+                <max_angle>3.14159</max_angle>
+              </horizontal>
+              <vertical>
+                <samples>16</samples>
+                <resolution>1</resolution>
+                <min_angle>-0.43633</min_angle>
+                <max_angle>0.26180</max_angle>
+              </vertical>
+            </scan>
+            <range>
+              <min>0.4</min>
+              <max>25.0</max>
+              <resolution>0.01</resolution>
+            </range>
+          </lidar>
+        </sensor>
+
+        <!-- IMU sensor (also useful for localization teammate) -->
+        <sensor name="imu_sensor" type="imu">
+          <always_on>true</always_on>
+          <update_rate>50</update_rate>
+          <topic>imu</topic>
+        </sensor>
+      </link>
+
+      <!-- 4 wheels (radius 0.1651 m, track 0.555 m) -->
+      <link name="front_left_wheel">
+        <pose>0.256 0.2775 -0.05 -1.5708 0 0</pose>
+        <inertial><mass>2.6</mass><inertia><ixx>0.025</ixx><iyy>0.025</iyy><izz>0.04</izz></inertia></inertial>
+        <collision name="c"><geometry><cylinder><radius>0.1651</radius><length>0.114</length></cylinder></geometry><surface><friction><ode><mu>1.0</mu><mu2>0.8</mu2></ode></friction></surface></collision>
+        <visual name="v"><geometry><cylinder><radius>0.1651</radius><length>0.114</length></cylinder></geometry><material><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      </link>
+      <link name="front_right_wheel">
+        <pose>0.256 -0.2775 -0.05 -1.5708 0 0</pose>
+        <inertial><mass>2.6</mass><inertia><ixx>0.025</ixx><iyy>0.025</iyy><izz>0.04</izz></inertia></inertial>
+        <collision name="c"><geometry><cylinder><radius>0.1651</radius><length>0.114</length></cylinder></geometry><surface><friction><ode><mu>1.0</mu><mu2>0.8</mu2></ode></friction></surface></collision>
+        <visual name="v"><geometry><cylinder><radius>0.1651</radius><length>0.114</length></cylinder></geometry><material><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      </link>
+      <link name="rear_left_wheel">
+        <pose>-0.256 0.2775 -0.05 -1.5708 0 0</pose>
+        <inertial><mass>2.6</mass><inertia><ixx>0.025</ixx><iyy>0.025</iyy><izz>0.04</izz></inertia></inertial>
+        <collision name="c"><geometry><cylinder><radius>0.1651</radius><length>0.114</length></cylinder></geometry><surface><friction><ode><mu>1.0</mu><mu2>0.8</mu2></ode></friction></surface></collision>
+        <visual name="v"><geometry><cylinder><radius>0.1651</radius><length>0.114</length></cylinder></geometry><material><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      </link>
+      <link name="rear_right_wheel">
+        <pose>-0.256 -0.2775 -0.05 -1.5708 0 0</pose>
+        <inertial><mass>2.6</mass><inertia><ixx>0.025</ixx><iyy>0.025</iyy><izz>0.04</izz></inertia></inertial>
+        <collision name="c"><geometry><cylinder><radius>0.1651</radius><length>0.114</length></cylinder></geometry><surface><friction><ode><mu>1.0</mu><mu2>0.8</mu2></ode></friction></surface></collision>
+        <visual name="v"><geometry><cylinder><radius>0.1651</radius><length>0.114</length></cylinder></geometry><material><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      </link>
+
+      <joint name="front_left_wheel_joint" type="revolute">
+        <parent>base_link</parent><child>front_left_wheel</child>
+        <axis><xyz>0 0 1</xyz></axis>
+      </joint>
+      <joint name="front_right_wheel_joint" type="revolute">
+        <parent>base_link</parent><child>front_right_wheel</child>
+        <axis><xyz>0 0 1</xyz></axis>
+      </joint>
+      <joint name="rear_left_wheel_joint" type="revolute">
+        <parent>base_link</parent><child>rear_left_wheel</child>
+        <axis><xyz>0 0 1</xyz></axis>
+      </joint>
+      <joint name="rear_right_wheel_joint" type="revolute">
+        <parent>base_link</parent><child>rear_right_wheel</child>
+        <axis><xyz>0 0 1</xyz></axis>
+      </joint>
+
+      <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+        <left_joint>front_left_wheel_joint</left_joint>
+        <left_joint>rear_left_wheel_joint</left_joint>
+        <right_joint>front_right_wheel_joint</right_joint>
+        <right_joint>rear_right_wheel_joint</right_joint>
+        <wheel_separation>0.555</wheel_separation>
+        <wheel_radius>0.1651</wheel_radius>
+        <max_linear_acceleration>1.5</max_linear_acceleration>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <topic>cmd_vel</topic>
+        <odom_topic>odom</odom_topic>
+        <tf_topic>tf</tf_topic>
+        <frame_id>odom</frame_id>
+        <child_frame_id>base_link</child_frame_id>
+      </plugin>
+    </model>
+  </world>
+</sdf>
