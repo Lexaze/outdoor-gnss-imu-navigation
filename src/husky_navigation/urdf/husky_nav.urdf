@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- Frames and shape of the simulated Husky in terrain_perception/worlds/rough_terrain.sdf -->
+<robot name="husky_a200_sim">
+  <material name="yellow"><color rgba="0.92 0.74 0.06 1"/></material>
+  <material name="black"><color rgba="0.12 0.12 0.12 1"/></material>
+  <link name="base_link">
+    <visual><origin xyz="0 0 0.08"/><geometry><box size="0.99 0.67 0.26"/></geometry><material name="yellow"/></visual>
+    <visual><origin xyz="0.256 0.2775 -0.05" rpy="1.5708 0 0"/><geometry><cylinder radius="0.1651" length="0.114"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="0.256 -0.2775 -0.05" rpy="1.5708 0 0"/><geometry><cylinder radius="0.1651" length="0.114"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="-0.256 0.2775 -0.05" rpy="1.5708 0 0"/><geometry><cylinder radius="0.1651" length="0.114"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="-0.256 -0.2775 -0.05" rpy="1.5708 0 0"/><geometry><cylinder radius="0.1651" length="0.114"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="0 0 0.36"/><geometry><cylinder radius="0.06" length="0.30"/></geometry><material name="black"/></visual>
+  </link>
+  <link name="lidar3d_link"/>
+  <joint name="lidar3d_joint" type="fixed"><parent link="base_link"/><child link="lidar3d_link"/><origin xyz="0 0 0.50"/></joint>
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed"><parent link="base_link"/><child link="imu_link"/></joint>
+  <link name="gps_link"/>
+  <joint name="gps_joint" type="fixed"><parent link="base_link"/><child link="gps_link"/></joint>
+</robot>

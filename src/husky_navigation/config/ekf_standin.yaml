@@ -1,0 +1,24 @@
+# Stand-in localization so navigation can be developed before Person 1's module is merged.
+# Wheel odometry + IMU only, no GNSS. Replaced by launching with localization:=external.
+ekf_filter_node:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 50.0
+    # 3D on purpose: roll and pitch must reach TF, or slopes look like walls to the terrain map.
+    two_d_mode: false
+    publish_tf: true
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+    odom0: /odom
+    # vx, plus vy = vz = 0 (non-holonomic)
+    odom0_config: [false, false, false,  false, false, false,
+                   true,  true,  true,   false, false, false,
+                   false, false, false]
+    imu0: /imu/data
+    # roll, pitch, and all angular rates; yaw is integrated from the gyro
+    imu0_config: [false, false, false,  true,  true,  false,
+                  false, false, false,  true,  true,  true,
+                  false, false, false]
+    imu0_remove_gravitational_acceleration: true

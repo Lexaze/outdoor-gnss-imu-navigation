@@ -1,0 +1,8 @@
+# GPS mission. The datum is the point where map = (0, 0); it must match
+# <spherical_coordinates> in the world and the datum used by Person 1's localization.
+name: gps_demo
+frame: gps
+datum: {lat: 9.0400, lon: 38.7630}
+waypoints:
+  - {lat: 9.0400027, lon: 38.7630637}   # map (7.0, 0.3)
+  - {lat: 9.0399729, lon: 38.7629818}   # map (-2.0, -3.0)

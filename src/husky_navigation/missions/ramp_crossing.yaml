@@ -1,0 +1,7 @@
+# Terrain-awareness test: the straight line climbs the 18 deg ramp and drops off its 1.2 m end.
+# A terrain-aware robot should go around it.
+name: ramp_crossing
+frame: map
+waypoints:
+  - {x: 1.0, y: -3.0}
+  - {x: 10.0, y: -3.0}
