@@ -1,0 +1,67 @@
+# Default parameters for the Person 2 terrain_perception pipeline.
+# All topic names are relative/remappable so the team can run either at root
+# (/points, /traversability_map) or under /cpr_a200_0000/.
+
+terrain_perception_node:
+  ros__parameters:
+    # --- Topic Interfaces ---
+    input_cloud_topic: '/points'
+    filtered_cloud_topic: '/terrain/points_filtered'
+    ground_cloud_topic: '/terrain/points_ground'
+    obstacle_cloud_topic: '/terrain/points_obstacles'
+    elevation_map_topic: '/elevation_map'
+    traversability_map_topic: '/traversability_map'
+    slope_map_topic: '/terrain/slope_map'
+    roughness_map_topic: '/terrain/roughness_map'
+
+    # --- Coordinate Frames ---
+    # Target frame used to accumulate the outdoor terrain map as the robot drives.
+    # Use 'odom' (continuous during GNSS outages) or 'map' (aligned with GNSS/EKF global).
+    # If TF is unavailable (e.g. standalone synthetic test), the node can fall back
+    # to the incoming cloud frame when allow_tf_fallback is true.
+    target_frame: 'odom'
+    use_tf: true
+    allow_tf_fallback: true
+    tf_timeout_sec: 0.1
+
+    # --- Point Cloud Preprocessing (Task 2.3) ---
+    min_range: 0.6          # m — removes self-hits from Husky chassis
+    max_range: 20.0         # m — crops distant sparse/noisy returns
+    min_z: -2.0             # m — lower bound in sensor frame
+    max_z: 3.0              # m — upper bound in sensor frame (ignore tree canopy/sky)
+    voxel_size: 0.15        # m — 3D voxel grid downsampling leaf size
+    # Robot self-body box crop (axis-aligned in sensor/robot frame, metres)
+    body_crop_x: [-0.55, 0.55]
+    body_crop_y: [-0.40, 0.40]
+    body_crop_z: [-0.60, 0.45]
+
+    # --- Ground Segmentation (Task 2.4) ---
+    ground_cell_size: 0.50          # m — coarse grid cell for local min-z ground seed
+    ground_height_threshold: 0.25   # m — max height above local ground reference
+    ground_max_slope_deg: 35.0      # deg — max cell-to-cell slope still considered ground
+    min_obstacle_height: 0.22       # m — height above ground treated as discrete obstacle
+
+    # --- 2D Elevation Map (Task 2.5) ---
+    map_resolution: 0.20    # m/cell
+    map_width_m: 40.0       # m (X span)
+    map_height_m: 40.0      # m (Y span)
+    map_origin_x: -20.0     # m (bottom-left X in target_frame)
+    map_origin_y: -20.0     # m (bottom-left Y in target_frame)
+    height_ema_alpha: 0.35  # smoothing factor for repeated observations (0 < alpha <= 1)
+    min_points_per_cell: 1
+
+    # --- Terrain Analysis & Traversability Classification (Tasks 2.6, 2.7) ---
+    # Thresholds tuned conservatively for a Clearpath Husky A200.
+    safe_slope_deg: 12.0        # <= safe_slope_deg -> traversable (if smooth)
+    max_slope_deg: 25.0         # > max_slope_deg  -> non-traversable (cost 100)
+    safe_roughness_m: 0.04      # <= 4 cm std-dev  -> smooth
+    max_roughness_m: 0.12       # > 12 cm std-dev  -> non-traversable (cost 100)
+    safe_step_m: 0.08           # <= 8 cm step     -> easy climb
+    max_step_m: 0.20            # > 20 cm step     -> ledge/curb -> non-traversable (cost 100)
+
+    # Combined weighted risk in [0, 1] for difficult terrain (mapped to OccupancyGrid 1..99)
+    slope_weight: 0.45
+    roughness_weight: 0.30
+    step_weight: 0.25
+    obstacle_inflation_cells: 1  # expand lethal obstacle cells slightly for safety margin
+    publish_rate_hz: 5.0

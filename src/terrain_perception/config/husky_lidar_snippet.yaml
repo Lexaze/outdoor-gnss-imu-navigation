@@ -1,0 +1,37 @@
+# Proposed shared Clearpath robot.yaml snippet for Task 2.1 (3D LiDAR configuration).
+#
+# NOTE: Do NOT overwrite configs/husky_a200/robot.yaml without coordinating with
+# Person 1 (IMU + GNSS) and Person 3 (navigation/tf). Once the team merges IMU,
+# GNSS, and this 3D LiDAR into configs/husky_a200/robot.yaml, regenerate the
+# Clearpath description and Gazebo launch files inside the Humble Docker container:
+#
+#   ros2 run clearpath_generator_common generate_description -s /config/
+#   ros2 run clearpath_generator_gz generate_launch -s /config/
+#
+# Verify the exact lidar3d sensor model name supported by your Clearpath Humble
+# image (e.g. velodyne_lidar, ouster_os1, or hokuyo_ust for 2D).
+
+serial_number: a200-0000
+version: 0
+system:
+  hosts:
+    - hostname: cpr-a200-0000
+      ip: 192.168.131.1
+  ros2:
+    namespace: cpr_a200_0000
+sensors:
+  lidar3d:
+    - model: velodyne_lidar
+      urdf_enabled: true
+      launch_enabled: true
+      parent: default_mount
+      xyz: [0.0, 0.0, 0.45]
+      rpy: [0.0, 0.0, 0.0]
+      ros_parameters:
+        velodyne_driver_node:
+          frame_id: lidar3d_0_link
+          model: VLP16
+      # Expected ROS 2 PointCloud2 topic in Clearpath namespace:
+      #   /cpr_a200_0000/sensors/lidar3d_0/points
+      # Remap to /points when running terrain_perception_node:
+      #   input_cloud_topic:='/cpr_a200_0000/sensors/lidar3d_0/points'
